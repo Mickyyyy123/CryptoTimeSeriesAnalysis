@@ -23,8 +23,15 @@ if (!file.exists(DATA_PATH)) stop("Missing file: data/crypto.csv")
 ts_crypto <- fread(DATA_PATH)
 
 # ---- Reshape long -> wide ----
-crypto_wide <- dcast(ts_crypto, timestamp ~ symbol, value.var = "return")
-crypto_wide[, timestamp := as.POSIXct(timestamp)]
+crypto_wide <- data.table::dcast(ts_crypto, timestamp ~ symbol, value.var = "return")
+
+# Force data.table no matter what dcast returned
+crypto_wide <- data.table::as.data.table(crypto_wide)
+
+crypto_wide[, timestamp := as.POSIXct(timestamp, tz = "UTC")]
+data.table::setorder(crypto_wide, timestamp)
+crypto_wide <- na.omit(crypto_wide)
+
 setorder(crypto_wide, timestamp)
 crypto_wide <- na.omit(crypto_wide)
 
