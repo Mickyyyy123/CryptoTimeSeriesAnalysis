@@ -1,69 +1,80 @@
-# Crypto VAR + DCC-GARCH (Financial Econometrics)
+# Crypto Time Series Analysis
 
-Multivariate dependence and time-varying correlation in cryptocurrency returns using VAR(1), Granger causality, IRF/FEVD, and DCC-GARCH(1,1).
+This repository contains my QFE5340 Financial Econometrics Project (April 28, 2025), focused on modeling dependence, predictability, and time-varying correlation in cryptocurrency returns using **VAR(1)** and **DCC-GARCH(1,1)**.
 
-## Methods
-- Descriptive statistics
-- Correlation matrix + heatmap
-- VAR(1)
-- Granger causality + network plot
-- Impulse Response Function (IRF)
-- Forecast Error Variance Decomposition (FEVD)
-- DCC-GARCH(1,1) dynamic correlations + 1-step forecast
+The analysis uses five major cryptocurrencies: **BTC, ETH, BNB, XRP, and DOGE**.
+
+---
+
+## Motivation
+
+Cryptocurrency markets are highly volatile and often move together during market stress.  
+The goal of this project is to understand:
+
+- how strongly major crypto returns co-move (correlation structure),
+- whether any crypto return series helps predict others (Granger causality in a VAR framework),
+- how shocks propagate across assets (IRF),
+- whether forecast uncertainty is driven mostly by own shocks or cross shocks (FEVD),
+- and how correlations evolve through time (DCC-GARCH).
+
+---
 
 ## Data
-Place your dataset at:
+
+The script expects a **long-format** CSV at:
 
 - `data/crypto.csv`
 
 Required columns:
+
 - `timestamp` (date-time)
 - `symbol` (BTC, ETH, BNB, XRP, DOGE)
 - `return` (return at your sampling frequency)
 
-> The `data/` folder is tracked, but data files are ignored by `.gitignore`.
-
-## How to run
-In R:
-
-```r
-install.packages(c("data.table","vars","ggplot2","reshape2","RColorBrewer","igraph","rmgarch"))
-source("src/analysis.R")
-
-crypto-var-dcc-garch/
-  src/analysis.R
-  data/.gitkeep
-  outputs/.gitkeep
-  docs/figures/
-  README.md
-  .gitignore
-  LICENSE
-
+> The `data/` folder is tracked, but **CSV files are ignored** by `.gitignore` to avoid uploading raw datasets to GitHub.
 
 ---
 
-## 3) Add a LICENSE (MIT)
+## Methods
 
-```bash
-cat > LICENSE << 'EOF'
-MIT License
+### 1) Descriptive statistics
+Using 99,511 observations in the project dataset, mean returns are near zero (consistent with market efficiency).  
+Volatility is higher for **XRP and DOGE** relative to BTC/ETH/BNB.
 
-Copyright (c) 2026 Nicky Thakurathi
+### 2) Correlation + heatmap
+All five cryptocurrencies are positively correlated, with **BTC–ETH** showing one of the strongest relationships (≈ 0.77 in the project report).
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+### 3) VAR(1) + Granger causality
+A VAR(1) model is estimated (trimmed sample used due to computation limits).  
+Granger causality tests are used to evaluate predictive relationships across the system. In the report results, **BTC, ETH, BNB, and DOGE** show predictive power for the system, while **XRP appears relatively more independent** (fails to Granger-cause others at 5%).
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+### 4) IRF + FEVD
+- **IRF:** shocks to BTC have a short-run positive effect on ETH that fades quickly.
+- **FEVD:** most forecast uncertainty is dominated by each asset’s own shocks; cross-asset contributions are smaller.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+### 5) DCC-GARCH(1,1)
+Dynamic conditional correlations are highly persistent.  
+In the report results, the DCC parameters suggest:
+- **α (shock effect)** is statistically significant but small,
+- **β (persistence)** is very large (≈ 0.98),
+- indicating correlation is strongly driven by past correlation and only modestly by new shocks.
+
+---
+
+
+## Key Findings (from the project report)
+
+- Mean returns are close to zero, while volatility differs across assets (XRP/DOGE more volatile).
+- BTC, ETH, and BNB exhibit stronger co-movement than XRP.
+- Granger causality results support BTC’s dominant role in predictive relationships.
+- Shock spillovers appear short-lived in impulse responses.
+- DCC-GARCH confirms crypto correlations are time-varying and highly persistent.
+
+---
+
+## How to run
+
+Install packages (first time only):
+
+```r
+install.packages(c("data.table","vars","ggplot2","reshape2","igraph","rmgarch"))
