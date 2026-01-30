@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+
+# R
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+
+# Environment / secrets
+.Renviron
+
+# Data (track folder, not files)
+data/*
+!data/.gitkeep
+
+# Outputs (track folder, not files)
+outputs/*
+!outputs/.gitkeep
+
+# Optional: renv library cache (keep lockfile)
+renv/library/
+renv/python/
+renv/staging/
+
+# Logs / temp
+*.log
+tmp/
+.cache/
